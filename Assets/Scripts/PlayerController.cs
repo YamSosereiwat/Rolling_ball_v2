@@ -13,6 +13,10 @@ public sealed class PlayerController : MonoBehaviour
     [SerializeField, Min(0f)] private float airControl = 0.3f;
     [SerializeField, Min(0f)] private float rollTorque = 8f;
     [SerializeField] private LayerMask groundMask = ~0;
+    [SerializeField] private bool useGravity = true;
+    [SerializeField] private Transform visualRoot;
+    [SerializeField, Min(0f)] private float visualFacingSpeed = 12f;
+    [SerializeField, Min(0f)] private float turnSpeed = 120f;
 
     [Header("Jump and ground detection")]
     [SerializeField, Min(0f)] private float jumpForce = 6f;
@@ -22,17 +26,24 @@ public sealed class PlayerController : MonoBehaviour
     private Rigidbody body;
     private SphereCollider sphereCollider;
     private Vector2 moveInput;
-    private float movementReferenceYaw;
-    private bool hasMovementReference;
     private bool boostHeld;
     private bool jumpRequested;
     private bool isGrounded;
     private Vector3 groundNormal = Vector3.up;
+    private float visualYaw;
+    private bool hasVisualYaw;
+    private float facingYaw;
+
+    public float FacingYaw => facingYaw;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
         sphereCollider = GetComponent<SphereCollider>();
+        if (visualRoot == null)
+        {
+            visualRoot = FindVisualRoot(transform);
+        }
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -41,6 +52,53 @@ public sealed class PlayerController : MonoBehaviour
         body.interpolation = RigidbodyInterpolation.Interpolate;
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         body.maxAngularVelocity = 20f;
+        body.useGravity = useGravity;
+        facingYaw = transform.eulerAngles.y;
+        if (visualRoot != null)
+        {
+            visualYaw = visualRoot.eulerAngles.y;
+            hasVisualYaw = true;
+        }
+    }
+
+    private static Transform FindVisualRoot(Transform root)
+    {
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform child = root.GetChild(i);
+            string name = child.name;
+            if (name.IndexOf("Visual", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Model", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Mesh", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return child;
+            }
+        }
+
+        return null;
+    }
+
+    private void LateUpdate()
+    {
+        if (visualRoot == null)
+        {
+            return;
+        }
+
+        if (!hasVisualYaw)
+        {
+            visualYaw = facingYaw;
+            hasVisualYaw = true;
+        }
+        else
+        {
+            visualYaw = Mathf.MoveTowardsAngle(
+                visualYaw,
+                facingYaw,
+                visualFacingSpeed * Time.deltaTime);
+        }
+
+        visualRoot.rotation = Quaternion.Euler(0f, visualYaw, visualRoot.eulerAngles.z);
     }
 
     private void Update()
@@ -48,7 +106,6 @@ public sealed class PlayerController : MonoBehaviour
         if (!CanReceiveInput())
         {
             moveInput = Vector2.zero;
-            hasMovementReference = false;
             boostHeld = false;
             jumpRequested = false;
             return;
@@ -58,7 +115,6 @@ public sealed class PlayerController : MonoBehaviour
         if (keyboard == null)
         {
             moveInput = Vector2.zero;
-            hasMovementReference = false;
             boostHeld = false;
             jumpRequested = false;
             return;
@@ -71,21 +127,7 @@ public sealed class PlayerController : MonoBehaviour
         vertical += keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? -1f : 0f;
         vertical += keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f;
 
-        Vector2 nextMoveInput = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
-        if (nextMoveInput.sqrMagnitude <= 0f)
-        {
-            hasMovementReference = false;
-        }
-        else if (!hasMovementReference)
-        {
-            float cameraYaw = cameraTransform != null
-                ? cameraTransform.eulerAngles.y
-                : transform.eulerAngles.y;
-            movementReferenceYaw = cameraYaw;
-            hasMovementReference = true;
-        }
-
-        moveInput = nextMoveInput;
+        moveInput = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
         boostHeld = keyboard.leftShiftKey.isPressed;
         jumpRequested = keyboard.spaceKey.wasPressedThisFrame;
     }
@@ -135,20 +177,10 @@ public sealed class PlayerController : MonoBehaviour
 
     private void Move()
     {
-        float movementYaw = hasMovementReference
-            ? movementReferenceYaw
-            : cameraTransform != null
-                ? cameraTransform.eulerAngles.y
-                : transform.eulerAngles.y;
-        Quaternion movementRotation = Quaternion.Euler(0f, movementYaw, 0f);
-        Vector3 forward = movementRotation * Vector3.forward;
-        Vector3 right = movementRotation * Vector3.right;
-
-        Vector3 moveDirection = forward * moveInput.y + right * moveInput.x;
-        if (moveDirection.sqrMagnitude > 1f)
-        {
-            moveDirection.Normalize();
-        }
+        facingYaw = Mathf.Repeat(facingYaw + moveInput.x * turnSpeed * Time.fixedDeltaTime, 360f);
+        Quaternion facingRotation = Quaternion.Euler(0f, facingYaw, 0f);
+        Vector3 forward = facingRotation * Vector3.forward;
+        Vector3 moveDirection = forward * moveInput.y;
 
         Vector3 movementNormal = isGrounded ? groundNormal : Vector3.up;
         if (isGrounded && moveDirection.sqrMagnitude > 0f)
@@ -156,10 +188,10 @@ public sealed class PlayerController : MonoBehaviour
             moveDirection = Vector3.ProjectOnPlane(moveDirection, groundNormal).normalized;
         }
 
-        float maximumSpeed = boostHeld && moveInput.sqrMagnitude > 0f ? boostSpeed : moveSpeed;
+        float maximumSpeed = boostHeld && moveInput.y != 0f ? boostSpeed : moveSpeed;
         Vector3 currentPlanarVelocity = Vector3.ProjectOnPlane(body.linearVelocity, movementNormal);
-        Vector3 targetVelocity = moveDirection * maximumSpeed;
-        float response = moveInput.sqrMagnitude > 0f ? acceleration : deceleration;
+        Vector3 targetVelocity = forward * (maximumSpeed * moveInput.y);
+        float response = Mathf.Abs(moveInput.y) > 0f ? acceleration : deceleration;
         if (!isGrounded)
         {
             response *= airControl;
