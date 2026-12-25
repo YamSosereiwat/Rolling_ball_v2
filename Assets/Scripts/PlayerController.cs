@@ -30,6 +30,7 @@ public sealed class PlayerController : MonoBehaviour
     private bool jumpRequested;
     private bool isGrounded;
     private Vector3 groundNormal = Vector3.up;
+    private Vector3 groundVelocity;
     private float visualYaw;
     private bool hasVisualYaw;
     private float facingYaw;
@@ -167,11 +168,16 @@ public sealed class PlayerController : MonoBehaviour
         {
             isGrounded = true;
             groundNormal = hit.normal;
+            MoveLeftRight movingPlatform = hit.rigidbody != null
+                ? hit.rigidbody.GetComponent<MoveLeftRight>()
+                : null;
+            groundVelocity = movingPlatform != null ? movingPlatform.Velocity : Vector3.zero;
         }
         else
         {
             isGrounded = false;
             groundNormal = Vector3.up;
+            groundVelocity = Vector3.zero;
         }
     }
 
@@ -190,7 +196,7 @@ public sealed class PlayerController : MonoBehaviour
 
         float maximumSpeed = boostHeld && moveInput.y != 0f ? boostSpeed : moveSpeed;
         Vector3 currentPlanarVelocity = Vector3.ProjectOnPlane(body.linearVelocity, movementNormal);
-        Vector3 targetVelocity = forward * (maximumSpeed * moveInput.y);
+        Vector3 targetVelocity = groundVelocity + forward * (maximumSpeed * moveInput.y);
         float response = Mathf.Abs(moveInput.y) > 0f ? acceleration : deceleration;
         if (!isGrounded)
         {
