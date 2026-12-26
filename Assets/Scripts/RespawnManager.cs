@@ -35,6 +35,7 @@ public sealed class RespawnManager : MonoBehaviour
         }
 
         Instance = this;
+        DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
         ResetScene();
     }
@@ -55,7 +56,10 @@ public sealed class RespawnManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        ResetScene();
+        if (mode == LoadSceneMode.Single)
+        {
+            ResetScene();
+        }
     }
 
     private void ResetScene()
