@@ -147,6 +147,22 @@ public sealed class PlayerController : MonoBehaviour
         jumpRequested = false;
     }
 
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (HazardVolume.IsHazard(collision.collider))
+        {
+            HazardVolume.KillPlayer(collision.collider);
+        }
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (HazardVolume.IsHazard(other))
+        {
+            HazardVolume.KillPlayer(other);
+        }
+    }
+
     private void UpdateGroundedState()
     {
         Vector3 worldCenter = sphereCollider.transform.TransformPoint(sphereCollider.center);
