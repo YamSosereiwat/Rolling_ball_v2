@@ -149,14 +149,11 @@ public sealed class RespawnManager : MonoBehaviour
 
     private void ConfigureHazards()
     {
-        ConfigureNamedHazards();
-
         foreach (Renderer renderer in FindObjectsByType<Renderer>(
                      FindObjectsInactive.Exclude,
                      FindObjectsSortMode.None))
         {
-            if (IsNamedHazard(renderer.transform) ||
-                (!IsTaggedHazard(renderer.transform) && !UsesLavaMaterial(renderer)))
+            if (!IsTaggedHazard(renderer.transform) && !UsesLavaMaterial(renderer))
             {
                 continue;
             }
@@ -171,118 +168,6 @@ public sealed class RespawnManager : MonoBehaviour
             trigger.center = bounds.center;
             trigger.size = MinimumTriggerSize(bounds.size);
             trigger.isTrigger = true;
-        }
-    }
-
-    private void ConfigureNamedHazards()
-    {
-        HashSet<Transform> hazardRoots = new HashSet<Transform>();
-        foreach (Transform target in FindObjectsByType<Transform>(
-                     FindObjectsInactive.Exclude,
-                     FindObjectsSortMode.None))
-        {
-            Transform hazardRoot = FindNamedHazardRoot(target);
-            if (hazardRoot != null)
-            {
-                hazardRoots.Add(hazardRoot);
-            }
-        }
-
-        foreach (Transform hazardRoot in hazardRoots)
-        {
-            ConfigureNamedHazard(hazardRoot);
-        }
-    }
-
-    private static void ConfigureNamedHazard(Transform hazardRoot)
-    {
-        Bounds bounds = default;
-        bool hasBounds = false;
-        bool configuredRendererTrigger = false;
-
-        foreach (Renderer renderer in hazardRoot.GetComponentsInChildren<Renderer>(true))
-        {
-            if (!renderer.enabled || !renderer.gameObject.activeInHierarchy)
-            {
-                continue;
-            }
-
-            BoxCollider rendererTrigger = renderer.GetComponent<BoxCollider>();
-            if (rendererTrigger == null)
-            {
-                rendererTrigger = renderer.gameObject.AddComponent<BoxCollider>();
-            }
-
-            Bounds rendererBounds = renderer.localBounds;
-            rendererTrigger.center = rendererBounds.center;
-            rendererTrigger.size = MinimumTriggerSize(rendererBounds.size);
-            rendererTrigger.isTrigger = true;
-            configuredRendererTrigger = true;
-        }
-
-        if (configuredRendererTrigger)
-        {
-            return;
-        }
-
-        foreach (Collider collider in hazardRoot.GetComponentsInChildren<Collider>(true))
-        {
-            if (!collider.enabled || !collider.gameObject.activeInHierarchy)
-            {
-                continue;
-            }
-
-            EncapsulateTransformedBounds(
-                collider.bounds,
-                null,
-                hazardRoot,
-                ref bounds,
-                ref hasBounds);
-        }
-
-        if (!hasBounds)
-        {
-            bounds = new Bounds(Vector3.zero, Vector3.one);
-        }
-
-        BoxCollider trigger = hazardRoot.GetComponent<BoxCollider>();
-        if (trigger == null)
-        {
-            trigger = hazardRoot.gameObject.AddComponent<BoxCollider>();
-        }
-
-        trigger.center = bounds.center;
-        trigger.size = MinimumTriggerSize(bounds.size);
-        trigger.isTrigger = true;
-    }
-
-    private static void EncapsulateTransformedBounds(
-        Bounds sourceBounds,
-        Transform sourceTransform,
-        Transform targetTransform,
-        ref Bounds targetBounds,
-        ref bool hasBounds)
-    {
-        for (int corner = 0; corner < 8; corner++)
-        {
-            Vector3 sourcePoint = new Vector3(
-                (corner & 1) == 0 ? sourceBounds.min.x : sourceBounds.max.x,
-                (corner & 2) == 0 ? sourceBounds.min.y : sourceBounds.max.y,
-                (corner & 4) == 0 ? sourceBounds.min.z : sourceBounds.max.z);
-            Vector3 worldPoint = sourceTransform != null
-                ? sourceTransform.TransformPoint(sourcePoint)
-                : sourcePoint;
-            Vector3 targetPoint = targetTransform.InverseTransformPoint(worldPoint);
-
-            if (!hasBounds)
-            {
-                targetBounds = new Bounds(targetPoint, Vector3.zero);
-                hasBounds = true;
-            }
-            else
-            {
-                targetBounds.Encapsulate(targetPoint);
-            }
         }
     }
 
@@ -340,37 +225,6 @@ public sealed class RespawnManager : MonoBehaviour
         }
 
         return false;
-    }
-
-    private static bool IsNamedHazard(Transform target)
-    {
-        for (Transform current = target; current != null; current = current.parent)
-        {
-            if (IsNamedHazardObject(current.name))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static Transform FindNamedHazardRoot(Transform target)
-    {
-        for (Transform current = target; current != null; current = current.parent)
-        {
-            if (IsNamedHazardObject(current.name))
-            {
-                return current;
-            }
-        }
-
-        return null;
-    }
-
-    private static bool IsNamedHazardObject(string objectName)
-    {
-        return HazardVolume.IsNamedHazard(objectName);
     }
 
     private static bool HasTag(GameObject target, string tag)

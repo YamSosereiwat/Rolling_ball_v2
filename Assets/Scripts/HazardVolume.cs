@@ -30,8 +30,8 @@ public sealed class HazardVolume : MonoBehaviour
 
         for (Transform current = other.transform; current != null; current = current.parent)
         {
-            if (IsHazardTag(current.gameObject) ||
-                IsNamedHazard(current.name) ||
+            if (current.GetComponent<HazardVolume>() != null ||
+                IsHazardTag(current.gameObject) ||
                 HasLavaMaterial(current.GetComponent<Renderer>()))
             {
                 return true;
@@ -88,14 +88,6 @@ public sealed class HazardVolume : MonoBehaviour
         {
             return false;
         }
-    }
-
-    public static bool IsNamedHazard(string objectName)
-    {
-        return objectName.IndexOf("Axe", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-               objectName.IndexOf("SpikeTrapD", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-               objectName.IndexOf("PlatformSmall_003 (6)", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
-               objectName.IndexOf("PlatformSmall_003(6)", System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private static bool HasLavaMaterial(Renderer renderer)
