@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum GameState
 {
@@ -19,6 +20,7 @@ public sealed class GameManager : MonoBehaviour
     public float ElapsedTime { get; private set; }
 
     private bool timerStarted;
+    private float timeScaleBeforePause = 1f;
     private GUIStyle winLabelStyle;
     private GUIStyle hudLabelStyle;
     private GUIStyle resultDetailStyle;
@@ -70,6 +72,8 @@ public sealed class GameManager : MonoBehaviour
     {
         if (State == GameState.Running)
         {
+            timeScaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
             SetState(GameState.Paused);
         }
     }
@@ -78,16 +82,27 @@ public sealed class GameManager : MonoBehaviour
     {
         if (State == GameState.Paused)
         {
+            Time.timeScale = timeScaleBeforePause;
             SetState(GameState.Running);
         }
     }
 
     public void BeginGame()
     {
+        Time.timeScale = 1f;
+        timeScaleBeforePause = 1f;
         State = GameState.Running;
         LivesRemaining = StartingLives;
         ElapsedTime = 0f;
         timerStarted = true;
+    }
+
+    public void ReturnToMainMenu()
+    {
+        Time.timeScale = 1f;
+        State = GameState.Running;
+        timerStarted = false;
+        SceneManager.LoadScene("MainMenu");
     }
 
     public void StartTimer()
@@ -129,6 +144,27 @@ public sealed class GameManager : MonoBehaviour
 
     private void OnGUI()
     {
+        if (State == GameState.Running && timerStarted)
+        {
+            const float pauseButtonWidth = 140f;
+            const float pauseButtonHeight = 48f;
+            Rect pauseButton = new Rect(
+                Screen.width - pauseButtonWidth - 20f,
+                20f,
+                pauseButtonWidth,
+                pauseButtonHeight);
+            if (GUI.Button(pauseButton, "PAUSE"))
+            {
+                PauseGame();
+            }
+        }
+
+        if (State == GameState.Paused)
+        {
+            DrawPauseMenu();
+            return;
+        }
+
         if (hudLabelStyle == null)
         {
             hudLabelStyle = new GUIStyle(GUI.skin.label)
@@ -191,6 +227,28 @@ public sealed class GameManager : MonoBehaviour
             new Rect(panel.x, panel.y + 105f, panel.width, 50f),
             $"Time: {FormatElapsedTime(ElapsedTime)}",
             resultDetailStyle);
+    }
+
+    private void DrawPauseMenu()
+    {
+        const float panelWidth = 280f;
+        const float panelHeight = 200f;
+        Rect panel = new Rect(
+            (Screen.width - panelWidth) * 0.5f,
+            (Screen.height - panelHeight) * 0.5f,
+            panelWidth,
+            panelHeight);
+
+        GUI.Box(panel, "PAUSED");
+        if (GUI.Button(new Rect(panel.x + 20f, panel.y + 55f, panel.width - 40f, 48f), "RESUME"))
+        {
+            ResumeGame();
+        }
+
+        if (GUI.Button(new Rect(panel.x + 20f, panel.y + 115f, panel.width - 40f, 48f), "MAIN MENU"))
+        {
+            ReturnToMainMenu();
+        }
     }
 
     private static string FormatElapsedTime(float elapsedTime)
