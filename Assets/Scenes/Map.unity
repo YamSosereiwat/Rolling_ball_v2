@@ -439,6 +439,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1498791207746926, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1617304491}
+    - targetCorrespondingSourceObject: {fileID: 1498791207746926, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1617304497}
   m_SourcePrefab: {fileID: 100100000, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
 --- !u!1 &21188332 stripped
 GameObject:
@@ -1619,6 +1622,7 @@ GameObject:
   - component: {fileID: 124748258}
   - component: {fileID: 124748263}
   - component: {fileID: 124748262}
+  - component: {fileID: 124748264}
   m_Layer: 0
   m_Name: Cube (112)
   m_TagString: Untagged
@@ -1761,6 +1765,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &124748264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124748257}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1001 &132232169
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2519,7 +2536,10 @@ PrefabInstance:
       addedObject: {fileID: 1897196736}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1897196740}
+      addedObject: {fileID: 1897196744}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1897196745}
   m_SourcePrefab: {fileID: 100100000, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
 --- !u!1 &178856385 stripped
 GameObject:
@@ -4360,6 +4380,7 @@ GameObject:
   - component: {fileID: 389403379}
   - component: {fileID: 389403384}
   - component: {fileID: 389403383}
+  - component: {fileID: 389403385}
   m_Layer: 0
   m_Name: Cube (114)
   m_TagString: Untagged
@@ -4502,6 +4523,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &389403385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 389403378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1 &391522723
 GameObject:
   m_ObjectHideFlags: 0
@@ -8006,7 +8040,20 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2862683227903276444, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
---- !u!114 &697314088
+--- !u!114 &697314092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697314080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
+--- !u!114 &697314093
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8018,7 +8065,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a85d4f6d28804b970109ced197283, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AxeWave
-  maxAngle: 60
+  maxAngle: 35
   speed: 2
   rotationAxis: {x: 0, y: 0, z: 1}
 --- !u!1 &707122153
@@ -8454,13 +8501,13 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1050837447}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 1050837451}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1050837455}
+      addedObject: {fileID: 1050837459}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1050837460}
   m_SourcePrefab: {fileID: 100100000, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
 --- !u!1 &747706252 stripped
 GameObject:
@@ -10541,7 +10588,10 @@ PrefabInstance:
       addedObject: {fileID: 697314084}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 697314088}
+      addedObject: {fileID: 697314092}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 697314093}
   m_SourcePrefab: {fileID: 100100000, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
 --- !u!1 &869057591
 GameObject:
@@ -10557,6 +10607,7 @@ GameObject:
   - component: {fileID: 869057592}
   - component: {fileID: 869057597}
   - component: {fileID: 869057596}
+  - component: {fileID: 869057598}
   m_Layer: 0
   m_Name: Cube (115)
   m_TagString: Untagged
@@ -10699,6 +10750,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &869057598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869057591}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1 &877159183
 GameObject:
   m_ObjectHideFlags: 0
@@ -12591,6 +12655,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.0000005, y: 0.18, z: 2.0000007}
   m_Center: {x: 0.000000059604645, y: 0.033333294, z: 0.00000011920929}
+--- !u!114 &1035749474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035749461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfc9ddd4ef5c6f47afe9453d93658aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpikeTrapDemo
+  spikeTrapAnim: {fileID: 0}
 --- !u!1 &1046281025 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 351a614b40d1bba4fb01645a4fe3de40, type: 3}
@@ -12623,28 +12700,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
   m_PrefabInstance: {fileID: 747665059}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &1050837447
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1050837446}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 3d39872b187f0624a8994c936adb88b3, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!64 &1050837451
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -12667,7 +12722,20 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2862683227903276444, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
---- !u!114 &1050837455
+--- !u!114 &1050837459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1050837446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
+--- !u!114 &1050837460
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -12679,7 +12747,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a85d4f6d28804b970109ced197283, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AxeWave
-  maxAngle: 60
+  maxAngle: 35
   speed: 2
   rotationAxis: {x: 0, y: 0, z: 1}
 --- !u!1001 &1051554039
@@ -16494,6 +16562,7 @@ GameObject:
   - component: {fileID: 1326772615}
   - component: {fileID: 1326772620}
   - component: {fileID: 1326772619}
+  - component: {fileID: 1326772621}
   m_Layer: 0
   m_Name: Cube (113)
   m_TagString: Untagged
@@ -16636,6 +16705,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1326772621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1326772614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1001 &1328463867
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18323,6 +18405,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.0000005, y: 0.18, z: 2.0000007}
   m_Center: {x: 0.000000059604645, y: 0.033333294, z: 0.00000011920929}
+--- !u!114 &1413959809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1413959797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfc9ddd4ef5c6f47afe9453d93658aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpikeTrapDemo
+  spikeTrapAnim: {fileID: 0}
 --- !u!1001 &1431504214
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -19461,6 +19556,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: af766071911db45438518a15f575f813, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1546516849}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: af766071911db45438518a15f575f813, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1546516853}
   m_SourcePrefab: {fileID: 100100000, guid: af766071911db45438518a15f575f813, type: 3}
 --- !u!1 &1546516848 stripped
 GameObject:
@@ -19489,6 +19587,19 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -7371211772257792272, guid: af766071911db45438518a15f575f813, type: 3}
+--- !u!114 &1546516853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1546516848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1001 &1553122060
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20519,6 +20630,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.0000005, y: 0.18, z: 2.0000007}
   m_Center: {x: 0.000000059604645, y: 0.033333294, z: 0.00000011920929}
+--- !u!114 &1617304497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617304485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfc9ddd4ef5c6f47afe9453d93658aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpikeTrapDemo
+  spikeTrapAnim: {fileID: 0}
 --- !u!1 &1620721736
 GameObject:
   m_ObjectHideFlags: 0
@@ -21050,6 +21174,7 @@ GameObject:
   - component: {fileID: 1639984852}
   - component: {fileID: 1639984857}
   - component: {fileID: 1639984856}
+  - component: {fileID: 1639984858}
   m_Layer: 0
   m_Name: Cube (110)
   m_TagString: Untagged
@@ -21192,6 +21317,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1639984858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1639984851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1 &1647944230 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5917764883595587885, guid: 1c5940ef19fcfe8459baeb233edc1583, type: 3}
@@ -21543,6 +21681,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1498791207746926, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1413959803}
+    - targetCorrespondingSourceObject: {fileID: 1498791207746926, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1413959809}
   m_SourcePrefab: {fileID: 100100000, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
 --- !u!1 &1685749226 stripped
 GameObject:
@@ -23135,6 +23276,7 @@ GameObject:
   - component: {fileID: 1775964606}
   - component: {fileID: 1775964611}
   - component: {fileID: 1775964610}
+  - component: {fileID: 1775964612}
   m_Layer: 0
   m_Name: Cube (111)
   m_TagString: Untagged
@@ -23277,6 +23419,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1775964612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1775964605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
 --- !u!1 &1779142097
 GameObject:
   m_ObjectHideFlags: 0
@@ -24819,7 +24974,20 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2862683227903276444, guid: 35f66125c7bf55e49b0abc8866bd8f06, type: 3}
---- !u!114 &1897196740
+--- !u!114 &1897196744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1897196732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0397e063263b94746872437120fcff00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HazardVolume
+  playerTag: Player
+--- !u!114 &1897196745
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -24831,7 +24999,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384a85d4f6d28804b970109ced197283, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AxeWave
-  maxAngle: 60
+  maxAngle: 35
   speed: 2
   rotationAxis: {x: 0, y: 0, z: 1}
 --- !u!1 &1898569888 stripped
@@ -25133,13 +25301,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    - target: {fileID: 114953712324284294, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 114953712324284294, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 1498791207746926, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1035749467}
+    - targetCorrespondingSourceObject: {fileID: 1498791207746926, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1035749474}
   m_SourcePrefab: {fileID: 100100000, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
 --- !u!1 &1919336301
 GameObject:

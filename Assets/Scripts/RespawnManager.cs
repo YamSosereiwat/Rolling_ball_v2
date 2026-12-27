@@ -357,6 +357,23 @@ public sealed class RespawnManager : MonoBehaviour
             return;
         }
 
+        if (GameManager.Instance == null)
+        {
+            GameManager.CreateInstance();
+        }
+
+        GameManager gameManager = GameManager.Instance;
+        if (gameManager == null)
+        {
+            Debug.LogError("Cannot process a player death because no GameManager is available.");
+            return;
+        }
+
+        if (!gameManager.TryConsumeLife())
+        {
+            return;
+        }
+
         deathGraceUntil = Time.unscaledTime + 0.75f;
         Respawn();
     }

@@ -164,6 +164,12 @@ public sealed class MainMenuController : MonoBehaviour
             yield break;
         }
 
+        if (GameManager.Instance == null)
+        {
+            GameManager.CreateInstance();
+        }
+
+        GameManager.Instance?.BeginGame();
         loading = true;
         CloseSettings();
         if (transitionOverlay != null)

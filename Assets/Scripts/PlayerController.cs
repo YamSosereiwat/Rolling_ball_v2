@@ -131,6 +131,16 @@ public sealed class PlayerController : MonoBehaviour
         moveInput = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
         boostHeld = keyboard.leftShiftKey.isPressed;
         jumpRequested = keyboard.spaceKey.wasPressedThisFrame;
+
+        if (moveInput.sqrMagnitude > 0f || boostHeld || jumpRequested)
+        {
+            if (GameManager.Instance == null)
+            {
+                GameManager.CreateInstance();
+            }
+
+            GameManager.Instance?.StartTimer();
+        }
     }
 
     private void FixedUpdate()
