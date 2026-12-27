@@ -18,12 +18,10 @@ public sealed class GameManager : MonoBehaviour
     public GameState State { get; private set; } = GameState.Running;
     public int LivesRemaining { get; private set; }
     public float ElapsedTime { get; private set; }
+    public bool TimerStarted => timerStarted;
 
     private bool timerStarted;
     private float timeScaleBeforePause = 1f;
-    private GUIStyle winLabelStyle;
-    private GUIStyle hudLabelStyle;
-    private GUIStyle resultDetailStyle;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     public static void CreateInstance()
@@ -45,6 +43,7 @@ public sealed class GameManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         LivesRemaining = StartingLives;
+        gameObject.AddComponent<GameUiOverlay>().Initialize(this);
     }
 
     private void OnDestroy()
@@ -97,6 +96,23 @@ public sealed class GameManager : MonoBehaviour
         timerStarted = true;
     }
 
+    public void ReplayGame()
+    {
+        Time.timeScale = 1f;
+        if (RespawnManager.Instance == null)
+        {
+            RespawnManager.CreateInstance();
+        }
+
+        if (RespawnManager.Instance == null || !RespawnManager.Instance.ResetPlayerForReplay())
+        {
+            Debug.LogError("Cannot replay because the player could not be reset to the start position.", this);
+            return;
+        }
+
+        BeginGame();
+    }
+
     public void ReturnToMainMenu()
     {
         Time.timeScale = 1f;
@@ -140,120 +156,5 @@ public sealed class GameManager : MonoBehaviour
         }
 
         return true;
-    }
-
-    private void OnGUI()
-    {
-        if (State == GameState.Running && timerStarted)
-        {
-            const float pauseButtonWidth = 140f;
-            const float pauseButtonHeight = 48f;
-            Rect pauseButton = new Rect(
-                Screen.width - pauseButtonWidth - 20f,
-                20f,
-                pauseButtonWidth,
-                pauseButtonHeight);
-            if (GUI.Button(pauseButton, "PAUSE"))
-            {
-                PauseGame();
-            }
-        }
-
-        if (State == GameState.Paused)
-        {
-            DrawPauseMenu();
-            return;
-        }
-
-        if (hudLabelStyle == null)
-        {
-            hudLabelStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.UpperLeft,
-                fontStyle = FontStyle.Bold,
-                fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.035f), 18, 36)
-            };
-            hudLabelStyle.normal.textColor = Color.white;
-        }
-
-        if (timerStarted || State == GameState.Won || State == GameState.Lost)
-        {
-            GUI.Label(
-                new Rect(20f, 20f, 300f, 90f),
-                $"Lives: {LivesRemaining}\nTime: {FormatElapsedTime(ElapsedTime)}",
-                hudLabelStyle);
-        }
-
-        if (State != GameState.Won && State != GameState.Lost)
-        {
-            return;
-        }
-
-        if (winLabelStyle == null)
-        {
-            winLabelStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontStyle = FontStyle.Bold,
-                fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.06f), 28, 72)
-            };
-            winLabelStyle.normal.textColor = Color.white;
-        }
-
-        if (resultDetailStyle == null)
-        {
-            resultDetailStyle = new GUIStyle(GUI.skin.label)
-            {
-                alignment = TextAnchor.MiddleCenter,
-                fontSize = Mathf.Clamp(Mathf.RoundToInt(Screen.height * 0.03f), 18, 36)
-            };
-            resultDetailStyle.normal.textColor = Color.white;
-        }
-
-        float panelWidth = Mathf.Min(Screen.width * 0.8f, 520f);
-        const float panelHeight = 190f;
-        Rect panel = new Rect(
-            (Screen.width - panelWidth) * 0.5f,
-            (Screen.height - panelHeight) * 0.5f,
-            panelWidth,
-            panelHeight);
-
-        GUI.Box(panel, GUIContent.none);
-        GUI.Label(
-            new Rect(panel.x, panel.y + 20f, panel.width, 80f),
-            State == GameState.Won ? "YOU WIN!" : "YOU LOSE!",
-            winLabelStyle);
-        GUI.Label(
-            new Rect(panel.x, panel.y + 105f, panel.width, 50f),
-            $"Time: {FormatElapsedTime(ElapsedTime)}",
-            resultDetailStyle);
-    }
-
-    private void DrawPauseMenu()
-    {
-        const float panelWidth = 280f;
-        const float panelHeight = 200f;
-        Rect panel = new Rect(
-            (Screen.width - panelWidth) * 0.5f,
-            (Screen.height - panelHeight) * 0.5f,
-            panelWidth,
-            panelHeight);
-
-        GUI.Box(panel, "PAUSED");
-        if (GUI.Button(new Rect(panel.x + 20f, panel.y + 55f, panel.width - 40f, 48f), "RESUME"))
-        {
-            ResumeGame();
-        }
-
-        if (GUI.Button(new Rect(panel.x + 20f, panel.y + 115f, panel.width - 40f, 48f), "MAIN MENU"))
-        {
-            ReturnToMainMenu();
-        }
-    }
-
-    private static string FormatElapsedTime(float elapsedTime)
-    {
-        int totalSeconds = Mathf.FloorToInt(elapsedTime);
-        return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
     }
 }

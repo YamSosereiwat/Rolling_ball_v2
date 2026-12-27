@@ -14,12 +14,83 @@ public static class MainMenuSceneBuilder
     private const string GameplayPath = "Assets/Scenes/Map.unity";
     private const string EnglishFontAssetPath =
         "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+    private const string KhmerSourceFontPath = "Assets/Fonts/Khmer/KhmerOSbattambang.ttf";
     private const string KhmerFontAssetPath =
-        "Assets/Fonts/Khmer/NotoSansKhmer-Variable SDF.asset";
+        "Assets/Resources/KhmerOSbattambang SDF.asset";
+    private const float MenuButtonHeight = 66f;
+    private const float MenuButtonFontSize = 25f;
     private static readonly Color Bone = new Color32(0xF2, 0xED, 0xE4, 0xFF);
     private static readonly Color WarmStone = new Color32(0xD8, 0xC8, 0xB0, 0xFF);
     private static readonly Color Charcoal = new Color32(0x1B, 0x1C, 0x22, 0xE6);
     private static readonly Color MutedBorder = new Color32(0x5A, 0x5E, 0x6A, 0xFF);
+
+    [InitializeOnLoadMethod]
+    private static void EnsureKhmerFontAssetExists()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(KhmerFontAssetPath) == null)
+            {
+                CreateKhmerFontAsset();
+            }
+        };
+    }
+
+    [MenuItem("Tools/Rolling Ball/Generate KhmerOSbattambang TMP Font")]
+    public static void GenerateKhmerFontAsset()
+    {
+        if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(KhmerFontAssetPath) != null)
+        {
+            Debug.Log("KhmerOSbattambang TMP font asset already exists at " + KhmerFontAssetPath + ".");
+            return;
+        }
+
+        CreateKhmerFontAsset();
+    }
+
+    private static void CreateKhmerFontAsset()
+    {
+        Font sourceFont = AssetDatabase.LoadAssetAtPath<Font>(KhmerSourceFontPath);
+        if (sourceFont == null)
+        {
+            throw new System.InvalidOperationException(
+                "KhmerOSbattambang source font could not be loaded at " + KhmerSourceFontPath + ".");
+        }
+
+        TMP_FontAsset fontAsset = TMP_FontAsset.CreateFontAsset(
+            sourceFont,
+            90,
+            9,
+            UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA,
+            1024,
+            1024,
+            AtlasPopulationMode.Dynamic,
+            true);
+        if (fontAsset == null)
+        {
+            throw new System.InvalidOperationException("TMP could not generate the KhmerOSbattambang font asset.");
+        }
+
+        fontAsset.name = "KhmerOSbattambang SDF";
+        AssetDatabase.CreateAsset(fontAsset, KhmerFontAssetPath);
+        if (fontAsset.material != null && !AssetDatabase.Contains(fontAsset.material))
+        {
+            AssetDatabase.AddObjectToAsset(fontAsset.material, KhmerFontAssetPath);
+        }
+
+        Texture2D[] atlasTextures = fontAsset.atlasTextures;
+        for (int i = 0; i < atlasTextures.Length; i++)
+        {
+            if (atlasTextures[i] != null && !AssetDatabase.Contains(atlasTextures[i]))
+            {
+                AssetDatabase.AddObjectToAsset(atlasTextures[i], KhmerFontAssetPath);
+            }
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("Generated dynamic KhmerOSbattambang TMP font asset at " + KhmerFontAssetPath + ".");
+    }
 
     [MenuItem("Tools/Rolling Ball/Build Main Menu and Map")]
     public static void BuildMainMenuAndGameplayScene()
@@ -77,8 +148,8 @@ public static class MainMenuSceneBuilder
         if (khmerFont == null)
         {
             Debug.LogWarning(
-                "No Khmer TMP_FontAsset is imported at " + KhmerFontAssetPath +
-                ". Create or import one and assign it in MainMenuLocalization.");
+                "KhmerOSbattambang TMP font asset is missing at " + KhmerFontAssetPath +
+                ". Run Tools/Rolling Ball/Generate KhmerOSbattambang TMP Font.");
         }
 
         GameObject cameraObject = new GameObject("Menu Background Camera");
@@ -131,29 +202,30 @@ public static class MainMenuSceneBuilder
         TMP_Text titleShadow = CreateText(
             "Title Underlay",
             canvasTransform,
-            "Rolling Ball forever",
+            "Rolling Ball",
             84f,
             TextAlignmentOptions.Center,
             new Color(0.01f, 0.012f, 0.018f, 0.85f),
             englishFont,
             new Vector2(0.5f, 1f),
             new Vector2(0.5f, 1f),
-            new Vector2(1180f, 190f),
-            new Vector2(0f, -160f));
-        titleShadow.GetComponent<RectTransform>().anchoredPosition += new Vector2(0f, -5f);
+            new Vector2(1180f, 190f) * MainMenuLocalization.UiScaleFactor,
+            new Vector2(0f, -160f) * MainMenuLocalization.UiScaleFactor);
+        titleShadow.GetComponent<RectTransform>().anchoredPosition +=
+            new Vector2(0f, -5f * MainMenuLocalization.UiScaleFactor);
 
         CreateText(
-            "Rolling Ball forever",
+            "Rolling Ball",
             canvasTransform,
-            "Rolling Ball forever",
+            "Rolling Ball",
             84f,
             TextAlignmentOptions.Center,
             Bone,
             englishFont,
             new Vector2(0.5f, 1f),
             new Vector2(0.5f, 1f),
-            new Vector2(1180f, 190f),
-            new Vector2(0f, -160f),
+            new Vector2(1180f, 190f) * MainMenuLocalization.UiScaleFactor,
+            new Vector2(0f, -160f) * MainMenuLocalization.UiScaleFactor,
             true);
 
         GameObject buttonsRoot = CreateRect(
@@ -161,31 +233,30 @@ public static class MainMenuSceneBuilder
             canvasTransform,
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
-            new Vector2(600f, 330f),
-            new Vector2(0f, -260f));
+            new Vector2(600f, 330f) * MainMenuLocalization.UiScaleFactor,
+            new Vector2(0f, -160f) * MainMenuLocalization.UiScaleFactor);
         VerticalLayoutGroup buttonLayout = buttonsRoot.AddComponent<VerticalLayoutGroup>();
         buttonLayout.childAlignment = TextAnchor.MiddleCenter;
-        buttonLayout.spacing = 14f;
+        buttonLayout.spacing = MainMenuLocalization.ScaleUi(14f);
         buttonLayout.childControlWidth = false;
         buttonLayout.childControlHeight = true;
         buttonLayout.childForceExpandWidth = false;
         buttonLayout.childForceExpandHeight = false;
-        buttonLayout.padding = new RectOffset(0, 0, 2, 2);
+        int buttonPadding = Mathf.RoundToInt(MainMenuLocalization.ScaleUi(2f));
+        buttonLayout.padding = new RectOffset(0, 0, buttonPadding, buttonPadding);
 
         Button playButton = CreateMenuButton(
-            "Play Button", "PLAY", buttonsRoot.transform, englishFont, 420f, 86f, 32f, true);
-        Button settingsButton = CreateMenuButton(
-            "Settings Button", "SETTINGS", buttonsRoot.transform, englishFont, 360f, 66f, 25f, false);
+            "Play Button", "PLAY", buttonsRoot.transform, englishFont, 420f, true);
         Button quitButton = CreateMenuButton(
-            "Quit Button", "QUIT", buttonsRoot.transform, englishFont, 360f, 66f, 25f, false);
+            "Quit Button", "QUIT", buttonsRoot.transform, englishFont, 360f, false);
 
         GameObject languageButtonObject = CreateMatteButton(
             "Language Toggle",
             canvasTransform,
             new Vector2(1f, 1f),
             new Vector2(1f, 1f),
-            new Vector2(230f, 72f),
-            new Vector2(-142f, -58f),
+            new Vector2(230f, 72f) * MainMenuLocalization.UiScaleFactor,
+            new Vector2(-142f, -58f) * MainMenuLocalization.UiScaleFactor,
             Charcoal);
         Button languageButton = languageButtonObject.GetComponent<Button>();
         Outline languageOutline = languageButtonObject.AddComponent<Outline>();
@@ -203,28 +274,21 @@ public static class MainMenuSceneBuilder
             Vector2.one,
             Vector2.zero,
             Vector2.zero);
-        languageLabel.enableAutoSizing = true;
-        languageLabel.fontSizeMin = 18f;
-        languageLabel.fontSizeMax = 28f;
+        languageLabel.enableAutoSizing = false;
 
         CreateText(
             "Version",
             canvasTransform,
-            "v0.1.0",
+            "0.1.0",
             20f,
             TextAlignmentOptions.BottomLeft,
             new Color(0.85f, 0.82f, 0.76f, 0.64f),
             englishFont,
             Vector2.zero,
             Vector2.zero,
-            new Vector2(240f, 56f),
-            new Vector2(46f, 30f));
+            new Vector2(240f, 56f) * MainMenuLocalization.UiScaleFactor,
+            new Vector2(46f, 30f) * MainMenuLocalization.UiScaleFactor);
 
-        GameObject settingsModal = BuildSettingsModal(
-            canvasTransform,
-            englishFont,
-            out Button settingsBackdropButton,
-            out Button settingsCloseButton);
         GameObject transitionObject = CreateRect(
             "TransitionOverlay",
             canvasTransform,
@@ -258,270 +322,31 @@ public static class MainMenuSceneBuilder
         localization.Configure(
             englishFont,
             khmerFont,
-            CreateLocalizedLabels(settingsModal, playButton, settingsButton, quitButton, loadingLabel),
+            CreateLocalizedLabels(playButton, quitButton, loadingLabel),
             languageLabel,
             languageButtonObject.GetComponent<Image>(),
             languageOutline);
         controller.Configure(
-            settingsModal,
             transitionGroup,
             loadingLabel,
             playButton,
-            settingsButton,
             quitButton,
             languageButton,
-            settingsBackdropButton,
-            settingsCloseButton,
             localization);
         controller.gameObject.AddComponent<MainMenuBackground>().Configure(fallbackBackground);
     }
 
-    private static GameObject BuildSettingsModal(
-        Transform canvas,
-        TMP_FontAsset font,
-        out Button backdropButton,
-        out Button closeButton)
-    {
-        GameObject modal = CreateRect(
-            "SettingsModal",
-            canvas,
-            Vector2.zero,
-            Vector2.one,
-            Vector2.zero,
-            Vector2.zero);
-
-        GameObject backdrop = CreateMatteButton(
-            "Settings Backdrop",
-            modal.transform,
-            Vector2.zero,
-            Vector2.one,
-            Vector2.zero,
-            Vector2.zero,
-            new Color(0.008f, 0.009f, 0.014f, 0.76f));
-        backdropButton = backdrop.GetComponent<Button>();
-
-        GameObject panel = CreatePanel(
-            "Settings Panel",
-            modal.transform,
-            new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(760f, 560f),
-            Vector2.zero,
-            new Color(0.085f, 0.092f, 0.11f, 0.98f));
-        Image panelImage = panel.GetComponent<Image>();
-        panelImage.raycastTarget = true;
-        panel.AddComponent<Outline>().effectColor = MutedBorder;
-
-        CreateText(
-            "Settings Title",
-            panel.transform,
-            "SETTINGS",
-            36f,
-            TextAlignmentOptions.Center,
-            Bone,
-            font,
-            new Vector2(0.5f, 1f),
-            new Vector2(0.5f, 1f),
-            new Vector2(520f, 76f),
-            new Vector2(0f, -45f));
-
-        Slider master = CreateSettingsRow(
-            panel.transform, "Master Volume", 90f, "MASTER", font);
-        Slider music = CreateSettingsRow(
-            panel.transform, "Music Volume", 10f, "MUSIC", font);
-        Slider sfx = CreateSettingsRow(
-            panel.transform, "SFX Volume", -70f, "SFX", font);
-        Toggle fullscreen = CreateFullscreenToggle(panel.transform, font);
-        closeButton = CreateMenuButton(
-            "Settings Close Button", "CLOSE", panel.transform, font, 200f, 60f, 23f, false);
-        RectTransform closeRect = closeButton.GetComponent<RectTransform>();
-        closeRect.anchorMin = new Vector2(0.5f, 0f);
-        closeRect.anchorMax = new Vector2(0.5f, 0f);
-        closeRect.anchoredPosition = new Vector2(0f, 42f);
-        SettingsController settingsController = modal.AddComponent<SettingsController>();
-        settingsController.Configure(
-            master,
-            music,
-            sfx,
-            fullscreen,
-            null,
-            new AudioSource[0],
-            new AudioSource[0]);
-        modal.SetActive(false);
-        return modal;
-    }
-
-    private static Slider CreateSettingsRow(
-        Transform parent,
-        string objectName,
-        float y,
-        string label,
-        TMP_FontAsset font)
-    {
-        GameObject row = CreateRect(
-            objectName,
-            parent,
-            new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(590f, 54f),
-            new Vector2(0f, y));
-        CreateText(
-            objectName + " Label",
-            row.transform,
-            label,
-            21f,
-            TextAlignmentOptions.MidlineLeft,
-            Bone,
-            font,
-            new Vector2(0f, 0f),
-            new Vector2(0.38f, 1f),
-            Vector2.zero,
-            Vector2.zero);
-
-        GameObject sliderObject = CreateRect(
-            objectName + " Slider",
-            row.transform,
-            new Vector2(0.43f, 0.5f),
-            new Vector2(1f, 0.5f),
-            new Vector2(-10f, 30f),
-            Vector2.zero);
-        Slider slider = sliderObject.AddComponent<Slider>();
-        slider.minValue = 0f;
-        slider.maxValue = 1f;
-        slider.value = 1f;
-        slider.direction = Slider.Direction.LeftToRight;
-
-        GameObject background = CreatePanel(
-            "Slider Track",
-            sliderObject.transform,
-            Vector2.zero,
-            Vector2.one,
-            Vector2.zero,
-            Vector2.zero,
-            new Color(0.055f, 0.06f, 0.072f, 1f));
-        background.GetComponent<Image>().raycastTarget = false;
-        RectTransform fillArea = CreateRect(
-            "Fill Area",
-            sliderObject.transform,
-            new Vector2(0f, 0.25f),
-            new Vector2(1f, 0.75f),
-            new Vector2(-12f, 0f),
-            new Vector2(-12f, 0f)).GetComponent<RectTransform>();
-        GameObject fillObject = CreatePanel(
-            "Fill",
-            fillArea,
-            Vector2.zero,
-            new Vector2(1f, 1f),
-            Vector2.zero,
-            Vector2.zero,
-            WarmStone);
-        slider.fillRect = fillObject.GetComponent<RectTransform>();
-
-        GameObject handleArea = CreateRect(
-            "Handle Slide Area",
-            sliderObject.transform,
-            new Vector2(0f, 0f),
-            new Vector2(1f, 1f),
-            new Vector2(-22f, 0f),
-            new Vector2(0f, 0f));
-        GameObject handle = CreatePanel(
-            "Handle",
-            handleArea.transform,
-            new Vector2(1f, 0.5f),
-            new Vector2(1f, 0.5f),
-            new Vector2(24f, 24f),
-            Vector2.zero,
-            Bone);
-        slider.handleRect = handle.GetComponent<RectTransform>();
-        slider.targetGraphic = handle.GetComponent<Image>();
-        slider.navigation = new Navigation { mode = Navigation.Mode.Automatic };
-        return slider;
-    }
-
-    private static Toggle CreateFullscreenToggle(Transform parent, TMP_FontAsset font)
-    {
-        GameObject root = CreateRect(
-            "Fullscreen Toggle",
-            parent,
-            new Vector2(0.5f, 0.5f),
-            new Vector2(0.5f, 0.5f),
-            new Vector2(420f, 52f),
-            new Vector2(0f, -145f));
-        Image checkboxImage = root.AddComponent<Image>();
-        checkboxImage.sprite = GetMatteSprite();
-        checkboxImage.type = checkboxImage.sprite != null && checkboxImage.sprite.border.sqrMagnitude > 0f
-            ? Image.Type.Sliced
-            : Image.Type.Simple;
-        checkboxImage.color = new Color(0.07f, 0.075f, 0.09f, 1f);
-        Toggle toggle = root.AddComponent<Toggle>();
-        toggle.targetGraphic = checkboxImage;
-
-        GameObject mark = CreatePanel(
-            "Checkmark",
-            root.transform,
-            new Vector2(0f, 0.5f),
-            new Vector2(0f, 0.5f),
-            new Vector2(18f, 18f),
-            new Vector2(22f, 0f),
-            WarmStone);
-        toggle.graphic = mark.GetComponent<Image>();
-        CreateText(
-            "Fullscreen Label",
-            root.transform,
-            "FULLSCREEN",
-            21f,
-            TextAlignmentOptions.MidlineLeft,
-            Bone,
-            font,
-            new Vector2(0f, 0f),
-            new Vector2(1f, 1f),
-            new Vector2(-60f, 0f),
-            new Vector2(58f, 0f));
-        return toggle;
-    }
-
     private static List<MainMenuLocalizedLabel> CreateLocalizedLabels(
-        GameObject settingsModal,
         Button play,
-        Button settings,
         Button quit,
         TMP_Text loading)
     {
         List<MainMenuLocalizedLabel> labels = new List<MainMenuLocalizedLabel>
         {
-            new MainMenuLocalizedLabel { text = play.GetComponentInChildren<TMP_Text>(), english = "PLAY", khmer = "ចាប់ផ្ដើម" },
-            new MainMenuLocalizedLabel { text = settings.GetComponentInChildren<TMP_Text>(), english = "SETTINGS", khmer = "ការកំណត់" },
-            new MainMenuLocalizedLabel { text = quit.GetComponentInChildren<TMP_Text>(), english = "QUIT", khmer = "ចាកចេញ" },
-            new MainMenuLocalizedLabel { text = loading, english = "LOADING...", khmer = "កំពុងផ្ទុក..." }
+            new MainMenuLocalizedLabel { text = play.GetComponentInChildren<TMP_Text>(), english = "PLAY", khmer = "ចាប់ផ្តើម", khmerSpriteName = "Play" },
+            new MainMenuLocalizedLabel { text = quit.GetComponentInChildren<TMP_Text>(), english = "QUIT", khmer = "ចាកចេញ", khmerSpriteName = "Quit" },
+            new MainMenuLocalizedLabel { text = loading, english = "LOADING...", khmer = "កំពុងផ្ទុក...", khmerSpriteName = "Loading" }
         };
-
-        TMP_Text[] modalTexts = settingsModal.GetComponentsInChildren<TMP_Text>(true);
-        for (int i = 0; i < modalTexts.Length; i++)
-        {
-            TMP_Text text = modalTexts[i];
-            switch (text.gameObject.name)
-            {
-                case "Settings Title":
-                    labels.Add(new MainMenuLocalizedLabel { text = text, english = "SETTINGS", khmer = "ការកំណត់" });
-                    break;
-                case "Master Volume Label":
-                    labels.Add(new MainMenuLocalizedLabel { text = text, english = "MASTER", khmer = "សំឡេងទាំងអស់" });
-                    break;
-                case "Music Volume Label":
-                    labels.Add(new MainMenuLocalizedLabel { text = text, english = "MUSIC", khmer = "តន្ត្រី" });
-                    break;
-                case "SFX Volume Label":
-                    labels.Add(new MainMenuLocalizedLabel { text = text, english = "SFX", khmer = "សំឡេងបែបផែន" });
-                    break;
-                case "Fullscreen Label":
-                    labels.Add(new MainMenuLocalizedLabel { text = text, english = "FULLSCREEN", khmer = "ពេញអេក្រង់" });
-                    break;
-                case "Label":
-                    labels.Add(new MainMenuLocalizedLabel { text = text, english = "CLOSE", khmer = "បិទ" });
-                    break;
-            }
-        }
-
         return labels;
     }
 
@@ -531,8 +356,6 @@ public static class MainMenuSceneBuilder
         Transform parent,
         TMP_FontAsset font,
         float width,
-        float height,
-        float fontSize,
         bool primary)
     {
         GameObject buttonObject = CreateMatteButton(
@@ -540,12 +363,14 @@ public static class MainMenuSceneBuilder
             parent,
             new Vector2(0.5f, 0.5f),
             new Vector2(0.5f, 0.5f),
-            new Vector2(width, height),
+            new Vector2(width, MenuButtonHeight) * MainMenuLocalization.UiScaleFactor,
             Vector2.zero,
             primary ? Charcoal : new Color(0.08f, 0.085f, 0.105f, 0.9f));
         LayoutElement layout = buttonObject.AddComponent<LayoutElement>();
-        layout.preferredWidth = width;
-        layout.preferredHeight = height;
+        layout.preferredWidth = MainMenuLocalization.ScaleUi(width);
+        layout.minHeight = MainMenuLocalization.ScaleUi(MenuButtonHeight);
+        layout.preferredHeight = MainMenuLocalization.ScaleUi(MenuButtonHeight);
+        layout.flexibleHeight = 0f;
         Outline outline = buttonObject.AddComponent<Outline>();
         outline.effectColor = primary ? WarmStone : MutedBorder;
         outline.effectDistance = new Vector2(1.5f, 1.5f);
@@ -555,7 +380,7 @@ public static class MainMenuSceneBuilder
             "Label",
             buttonObject.transform,
             label,
-            fontSize,
+            MenuButtonFontSize,
             TextAlignmentOptions.Center,
             Bone,
             font,
@@ -563,10 +388,12 @@ public static class MainMenuSceneBuilder
             Vector2.one,
             Vector2.zero,
             Vector2.zero);
-        text.enableAutoSizing = true;
-        text.fontSizeMin = primary ? 24f : 18f;
-        text.fontSizeMax = fontSize;
-        text.margin = new Vector4(20f, 6f, 20f, 6f);
+        text.enableAutoSizing = false;
+        float horizontalTextMargin = 20f;
+        text.margin = primary
+            ? Vector4.zero
+            : new Vector4(horizontalTextMargin, 6f, horizontalTextMargin, 6f) *
+                MainMenuLocalization.UiScaleFactor;
         return buttonObject.GetComponent<Button>();
     }
 
@@ -640,16 +467,23 @@ public static class MainMenuSceneBuilder
         GameObject textObject = CreateRect(name, parent, anchorMin, anchorMax, size, position);
         TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
         text.text = value;
-        text.fontSize = fontSize;
-        text.fontStyle = title ? FontStyles.Bold : FontStyles.Bold;
+        text.fontSize = MainMenuLocalization.ScaleUi(fontSize);
+        text.enableAutoSizing = false;
+        text.fontSizeMin = text.fontSize;
+        text.fontSizeMax = text.fontSize;
+        text.fontStyle = FontStyles.Bold;
         text.color = color;
         text.alignment = alignment;
         text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.overflowMode = TextOverflowModes.Ellipsis;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.characterSpacing = 0f;
+        text.lineSpacing = 0f;
+        text.richText = false;
         text.raycastTarget = false;
         if (font != null)
         {
             text.font = font;
+            text.fontSharedMaterial = font.material;
         }
 
         if (title)

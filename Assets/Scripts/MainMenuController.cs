@@ -8,40 +8,28 @@ public sealed class MainMenuController : MonoBehaviour
 {
     [SerializeField] private string gameplaySceneName = "Map";
     [SerializeField, Min(0f)] private float fadeDuration = 0.55f;
-    [SerializeField] private GameObject settingsModal;
     [SerializeField] private CanvasGroup transitionOverlay;
     [SerializeField] private TMP_Text loadingLabel;
     [SerializeField] private Button playButton;
-    [SerializeField] private Button settingsButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private Button languageToggleButton;
-    [SerializeField] private Button settingsBackdropButton;
-    [SerializeField] private Button settingsCloseButton;
     [SerializeField] private MainMenuLocalization localization;
 
     private bool loading;
 
     public void Configure(
-        GameObject modal,
         CanvasGroup overlay,
         TMP_Text loadingText,
         Button play,
-        Button settings,
         Button quit,
         Button languageToggle,
-        Button settingsBackdrop,
-        Button settingsClose,
         MainMenuLocalization menuLocalization)
     {
-        settingsModal = modal;
         transitionOverlay = overlay;
         loadingLabel = loadingText;
         playButton = play;
-        settingsButton = settings;
         quitButton = quit;
         languageToggleButton = languageToggle;
-        settingsBackdropButton = settingsBackdrop;
-        settingsCloseButton = settingsClose;
         localization = menuLocalization;
     }
 
@@ -52,11 +40,6 @@ public sealed class MainMenuController : MonoBehaviour
             playButton.onClick.AddListener(StartGame);
         }
 
-        if (settingsButton != null)
-        {
-            settingsButton.onClick.AddListener(OpenSettings);
-        }
-
         if (quitButton != null)
         {
             quitButton.onClick.AddListener(QuitGame);
@@ -65,21 +48,6 @@ public sealed class MainMenuController : MonoBehaviour
         if (languageToggleButton != null && localization != null)
         {
             languageToggleButton.onClick.AddListener(localization.ToggleLanguage);
-        }
-
-        if (settingsBackdropButton != null)
-        {
-            settingsBackdropButton.onClick.AddListener(CloseSettings);
-        }
-
-        if (settingsCloseButton != null)
-        {
-            settingsCloseButton.onClick.AddListener(CloseSettings);
-        }
-
-        if (settingsModal != null)
-        {
-            settingsModal.SetActive(false);
         }
 
         if (transitionOverlay != null)
@@ -97,11 +65,6 @@ public sealed class MainMenuController : MonoBehaviour
             playButton.onClick.RemoveListener(StartGame);
         }
 
-        if (settingsButton != null)
-        {
-            settingsButton.onClick.RemoveListener(OpenSettings);
-        }
-
         if (quitButton != null)
         {
             quitButton.onClick.RemoveListener(QuitGame);
@@ -112,15 +75,6 @@ public sealed class MainMenuController : MonoBehaviour
             languageToggleButton.onClick.RemoveListener(localization.ToggleLanguage);
         }
 
-        if (settingsBackdropButton != null)
-        {
-            settingsBackdropButton.onClick.RemoveListener(CloseSettings);
-        }
-
-        if (settingsCloseButton != null)
-        {
-            settingsCloseButton.onClick.RemoveListener(CloseSettings);
-        }
     }
 
     public void StartGame()
@@ -128,22 +82,6 @@ public sealed class MainMenuController : MonoBehaviour
         if (!loading)
         {
             StartCoroutine(LoadGame());
-        }
-    }
-
-    public void OpenSettings()
-    {
-        if (!loading && settingsModal != null)
-        {
-            settingsModal.SetActive(true);
-        }
-    }
-
-    public void CloseSettings()
-    {
-        if (settingsModal != null)
-        {
-            settingsModal.SetActive(false);
         }
     }
 
@@ -171,7 +109,6 @@ public sealed class MainMenuController : MonoBehaviour
 
         GameManager.Instance?.BeginGame();
         loading = true;
-        CloseSettings();
         if (transitionOverlay != null)
         {
             transitionOverlay.interactable = true;

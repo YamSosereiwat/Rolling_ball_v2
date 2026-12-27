@@ -25,6 +25,11 @@ public sealed class PlayerController : MonoBehaviour
 
     private Rigidbody body;
     private SphereCollider sphereCollider;
+    private Renderer[] visualRenderers;
+    private bool[] visualRendererStates;
+    private bool sphereColliderWasEnabled;
+    private bool bodyWasKinematic;
+    private bool isDeathHidden;
     private Vector2 moveInput;
     private bool boostHeld;
     private bool jumpRequested;
@@ -41,6 +46,15 @@ public sealed class PlayerController : MonoBehaviour
     {
         body = GetComponent<Rigidbody>();
         sphereCollider = GetComponent<SphereCollider>();
+        bodyWasKinematic = body.isKinematic;
+        sphereColliderWasEnabled = sphereCollider.enabled;
+        visualRenderers = GetComponentsInChildren<Renderer>(true);
+        visualRendererStates = new bool[visualRenderers.Length];
+        for (int i = 0; i < visualRenderers.Length; i++)
+        {
+            visualRendererStates[i] = visualRenderers[i].enabled;
+        }
+
         if (visualRoot == null)
         {
             visualRoot = FindVisualRoot(transform);
@@ -145,6 +159,12 @@ public sealed class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (isDeathHidden)
+        {
+            jumpRequested = false;
+            return;
+        }
+
         UpdateGroundedState();
         Move();
 
@@ -244,6 +264,51 @@ public sealed class PlayerController : MonoBehaviour
 
     private bool CanReceiveInput()
     {
-        return GameManager.Instance == null || GameManager.Instance.State == GameState.Running;
+        return !isDeathHidden &&
+            (GameManager.Instance == null || GameManager.Instance.State == GameState.Running);
+    }
+
+    public void SetDeathHidden(bool hidden)
+    {
+        isDeathHidden = hidden;
+        moveInput = Vector2.zero;
+        boostHeld = false;
+        jumpRequested = false;
+
+        if (body != null)
+        {
+            if (hidden)
+            {
+                if (!body.isKinematic)
+                {
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+
+                body.isKinematic = true;
+            }
+            else
+            {
+                body.isKinematic = bodyWasKinematic;
+                if (!body.isKinematic)
+                {
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+            }
+        }
+
+        if (sphereCollider != null)
+        {
+            sphereCollider.enabled = hidden ? false : sphereColliderWasEnabled;
+        }
+
+        for (int i = 0; i < visualRenderers.Length; i++)
+        {
+            if (visualRenderers[i] != null)
+            {
+                visualRenderers[i].enabled = hidden ? false : visualRendererStates[i];
+            }
+        }
     }
 }

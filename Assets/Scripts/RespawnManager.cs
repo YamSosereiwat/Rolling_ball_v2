@@ -8,14 +8,17 @@ public sealed class RespawnManager : MonoBehaviour
     public static RespawnManager Instance { get; private set; }
 
     [SerializeField] private string lavaMaterialName = "Lava";
+    [SerializeField, Min(0f)] private float respawnDelay = 0.6f;
 
     private readonly Dictionary<int, Spawn> checkpointSpawns = new Dictionary<int, Spawn>();
     private Transform player;
     private Rigidbody playerBody;
+    private PlayerController playerController;
     private Spawn initialSpawn;
     private bool hasInitialSpawn;
     private int activeCheckpointIndex = -1;
     private float deathGraceUntil;
+    private Coroutine pendingRespawn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     public static void CreateInstance()
@@ -64,12 +67,19 @@ public sealed class RespawnManager : MonoBehaviour
 
     private void ResetScene()
     {
+        if (pendingRespawn != null)
+        {
+            StopCoroutine(pendingRespawn);
+            pendingRespawn = null;
+        }
+
         checkpointSpawns.Clear();
         activeCheckpointIndex = -1;
         hasInitialSpawn = false;
         deathGraceUntil = 0f;
         player = FindPlayer();
         playerBody = player != null ? player.GetComponent<Rigidbody>() : null;
+        playerController = player != null ? player.GetComponent<PlayerController>() : null;
 
         if (player != null)
         {
@@ -91,11 +101,17 @@ public sealed class RespawnManager : MonoBehaviour
     {
         if (player != null)
         {
+            if (playerController == null)
+            {
+                playerController = player.GetComponent<PlayerController>();
+            }
+
             return;
         }
 
         player = FindPlayer();
         playerBody = player != null ? player.GetComponent<Rigidbody>() : null;
+        playerController = player != null ? player.GetComponent<PlayerController>() : null;
         if (player != null && !hasInitialSpawn)
         {
             SetInitialSpawn(player.position, player.rotation);
@@ -369,19 +385,35 @@ public sealed class RespawnManager : MonoBehaviour
             return;
         }
 
-        if (!gameManager.TryConsumeLife())
+        if (gameManager.State != GameState.Running)
         {
             return;
         }
 
-        deathGraceUntil = Time.unscaledTime + 0.75f;
-        Respawn();
+        EnsurePlayer();
+        if (player == null || playerController == null)
+        {
+            Debug.LogError("Cannot process a player death because the player or its PlayerController is missing.");
+            return;
+        }
+
+        deathGraceUntil = Time.unscaledTime + Mathf.Max(0.75f, respawnDelay + 0.1f);
+        SpawnDeathDust(player.position);
+        playerController.SetDeathHidden(true);
+
+        gameManager.TryConsumeLife();
+        if (gameManager.State == GameState.Lost || gameManager.LivesRemaining == 0)
+        {
+            return;
+        }
+
+        pendingRespawn = StartCoroutine(RespawnAfterDelay());
     }
 
     public void Respawn()
     {
         EnsurePlayer();
-        if (player == null)
+        if (player == null || playerController == null)
         {
             Debug.LogError("Cannot respawn because no PlayerController was found in the active scene.");
             return;
@@ -394,16 +426,91 @@ public sealed class RespawnManager : MonoBehaviour
             spawn = checkpointSpawn;
         }
 
+        MovePlayerToSpawn(spawn);
+    }
+
+    public bool ResetPlayerForReplay()
+    {
+        if (pendingRespawn != null)
+        {
+            StopCoroutine(pendingRespawn);
+            pendingRespawn = null;
+        }
+
+        deathGraceUntil = 0f;
+        activeCheckpointIndex = -1;
+        EnsurePlayer();
+        if (player == null || playerController == null)
+        {
+            Debug.LogError("Cannot replay because the player or its PlayerController is missing.");
+            return false;
+        }
+
+        if (!hasInitialSpawn)
+        {
+            SetInitialSpawn(player.position, player.rotation);
+        }
+
+        MovePlayerToSpawn(initialSpawn);
+        return true;
+    }
+
+    private System.Collections.IEnumerator RespawnAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(respawnDelay);
+        pendingRespawn = null;
+
+        if (GameManager.Instance == null || GameManager.Instance.State != GameState.Running)
+        {
+            yield break;
+        }
+
+        Respawn();
+    }
+
+    private void MovePlayerToSpawn(Spawn spawn)
+    {
         if (playerBody != null)
         {
-            playerBody.linearVelocity = Vector3.zero;
-            playerBody.angularVelocity = Vector3.zero;
             playerBody.position = spawn.Position;
             playerBody.rotation = spawn.Rotation;
         }
 
         player.SetPositionAndRotation(spawn.Position, spawn.Rotation);
         Physics.SyncTransforms();
+        playerController.SetDeathHidden(false);
+    }
+
+    private static void SpawnDeathDust(Vector3 position)
+    {
+        GameObject dustObject = new GameObject("Player Death Dust");
+        dustObject.transform.position = position;
+        ParticleSystem particles = dustObject.AddComponent<ParticleSystem>();
+
+        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ParticleSystem.MainModule main = particles.main;
+        main.duration = 0.1f;
+        main.loop = false;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.28f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color32(0x99, 0x99, 0x99, 0xFF));
+        main.gravityModifier = 0.2f;
+        main.maxParticles = 24;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.stopAction = ParticleSystemStopAction.Destroy;
+
+        ParticleSystem.EmissionModule emission = particles.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 20) });
+
+        ParticleSystem.ShapeModule shape = particles.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.2f;
+        shape.randomDirectionAmount = 1f;
+
+        particles.Play();
     }
 
     private readonly struct Spawn
